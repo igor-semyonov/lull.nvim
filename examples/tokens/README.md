@@ -11,7 +11,7 @@ lull discovers one Slack workspace per file in your token directory
 - **Line 2 (optional) = API base override**, e.g. `https://slack.com/api/`.
   You almost never need this; it exists for unusual/self-hosted setups.
 
-The file must contain *only* the token (and optional API base). No comments —
+The file must contain _only_ the token (and optional API base). No comments —
 line 1 is read verbatim as the token.
 
 ## GovSlack
