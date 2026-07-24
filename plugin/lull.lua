@@ -16,3 +16,8 @@ end, { desc = "Refresh lull conversations" })
 vim.api.nvim_create_user_command("LullClose", function()
   require("lull").close()
 end, { desc = "Close lull" })
+
+vim.api.nvim_create_user_command("LullToggleScan", function()
+  local on = require("lull").toggle_scan()
+  vim.notify("lull: thread scan " .. (on and "on" or "off"))
+end, { desc = "Toggle lull thread scanning" })
