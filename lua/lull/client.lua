@@ -5,10 +5,17 @@ local config = require("lull.config")
 
 local M = {}
 
+-- Absolute path to curl, substituted at build time by the Nix derivation.
+-- Falls back to a PATH lookup when unsubstituted (e.g. running from source).
+local curl = "@curl@"
+if curl == "@" .. "curl@" then
+	curl = "curl"
+end
+
 -- Form-encoded POST to a Slack method. cb(json, err); err never leaks the token.
 function M.call(ws, method, params, cb)
 	local args = {
-		"curl",
+		curl,
 		"-sS",
 		"-X",
 		"POST",

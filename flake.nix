@@ -1,5 +1,5 @@
-{
-  description = "lull.nvim: a neovim slack frontend";
+rec {
+  description = "a neovim slack frontend";
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     flake-parts = {
@@ -14,17 +14,31 @@
   outputs = {flake-parts, ...} @ inputs:
     flake-parts.lib.mkFlake {inherit inputs;} {
       imports = [inputs.treefmt-nix.flakeModule];
-      systems = [
-        "x86_64-linux"
-        "aarch64-linux"
-        "aarch64-darwin"
-      ];
+      systems = inputs.nixpkgs.lib.platforms.all;
 
       perSystem = {
         pkgs,
-        system,
+        self',
+        lib,
         ...
       }: {
+        packages.lull-nvim = pkgs.vimUtils.buildVimPlugin {
+          pname = "lull.nvim";
+          version = "0-unstable-2026-07-24";
+          src = lib.cleanSource ./.;
+          postPatch = ''
+            # shellcheck disable=SC1073,1072,1009
+            substituteInPlace lua/lull/client.lua \
+              --replace-fail '@curl@' '${pkgs.lib.getExe pkgs.curl}'
+          '';
+          meta = {
+            inherit description;
+            homepage = "https://github.com/igor-semyonov/lull.nvim";
+            license = pkgs.lib.licenses.mit;
+          };
+        };
+        packages.default = self'.packages.lull-nvim;
+
         treefmt = {
           projectRootFile = "flake.nix";
           programs = {
